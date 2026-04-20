@@ -64,7 +64,6 @@ from __future__ import annotations
 
 import contextlib
 import contextvars
-import copy
 import typing
 from collections.abc import Mapping
 
@@ -79,6 +78,43 @@ _ContextT = typing.TypeVar("_ContextT")
 _DefaultT = typing.TypeVar("_DefaultT")
 
 
+def _copy_context_value(
+    value: typing.Any, *, _memo: dict[int, typing.Any] | None = None
+) -> typing.Any:
+    """Recursively copy builtin containers while preserving arbitrary objects."""
+    if _memo is None:
+        _memo = {}
+
+    value_id = id(value)
+    if value_id in _memo:
+        return _memo[value_id]
+
+    if isinstance(value, dict):
+        copied: dict[typing.Any, typing.Any] = {}
+        _memo[value_id] = copied
+        copied.update(
+            {
+                key: _copy_context_value(item, _memo=_memo)
+                for key, item in value.items()
+            }
+        )
+        return copied
+    if isinstance(value, list):
+        copied = []
+        _memo[value_id] = copied
+        copied.extend(_copy_context_value(item, _memo=_memo) for item in value)
+        return copied
+    if isinstance(value, tuple):
+        copied = tuple(_copy_context_value(item, _memo=_memo) for item in value)
+        _memo[value_id] = copied
+        return copied
+    if isinstance(value, set):
+        copied = {_copy_context_value(item, _memo=_memo) for item in value}
+        _memo[value_id] = copied
+        return copied
+    return value
+
+
 class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
     """Context manager for setting and retrieving context.
 
@@ -89,9 +125,9 @@ class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
         scope.  Set to ``False`` to fully replace the context instead.
 
     .. note::
-        When the context value is a ``dict``, a deep copy is stored on
-        entry so that external mutations to the original dict cannot affect
-        the active context scope.
+        When the context value is a ``dict``, builtin container values are
+        copied on entry so that external mutations to the original mapping
+        do not affect the active context scope.
     """
 
     _context_var: typing.ClassVar[contextvars.ContextVar] = contextvars.ContextVar(
@@ -117,9 +153,10 @@ class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
                 parent = None
             if parent is not None and isinstance(parent, Mapping):
                 effective_context = merge_dicts(parent, self.context)
-        # Deep copy dict contexts to ensure isolation from external mutations.
+        # Copy builtin container values to isolate the active context from
+        # external mutations without duplicating arbitrary service objects.
         if isinstance(effective_context, dict):
-            effective_context = copy.deepcopy(effective_context)
+            effective_context = _copy_context_value(effective_context)
         self.token = self._context_var.set(effective_context)
         return self
 
