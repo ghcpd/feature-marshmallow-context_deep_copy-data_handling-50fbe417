@@ -1,0 +1,57 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: marshmallow-code/marshmallow
+- Local repo: /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-sonnet-4.6_c8_kayj6/repo  (read & edit files here)
+- Docker container: bugbash-03ced802  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Context crashes with NotImplementedError when using non-trivial objects
+
+After upgrading marshmallow to the latest version, my application started throwing `NotImplementedError` when I try to use the `Context` manager with dictionary values that include some of my service objects.
+
+I have a pretty standard setup where I pass a dict with things like a database session and some config values into the context so my schemas can access them during serialization. Something along the lines of:
+
+```python
+from marshmallow.experimental.context import Context
+
+with Context({"db": my_database_session, "request_id": "abc123"}):
+    schema.dump(my_obj)
+```
+
+This was working perfectly before. Now when I enter the `with` block I get a `NotImplementedError` traceback. It seems like it's trying to do something with my database session object that it never used to do. The error doesn't even get to the `dump()` call — it blows up right on the `with` line.
+
+I'm not sure what changed but it feels like maybe there's some new serialization or validation step happening when you enter the context? My DB session object isn't really meant to be copied or pickled — it's a live connection. This used to be totally fine, I've been passing similar objects in context dicts for months.
+
+The same thing happens with any object that doesn't support being duplicated. I tried with a threading Lock and got a similar issue.
+
+I'm on Python 3.10, Linux. Downgrading marshmallow to the previous version fixes the problem. Could this be related to some new safety check or compatibility issue with certain object types?
+
+## Setup (if needed)
+```bash
+docker exec bugbash-03ced802 bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-sonnet-4.6_c8_kayj6/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-03ced802 bash -c "cd /repo && python3 -m pytest tests/test_context.py::TestContext::test_nested_field_with_unpicklable_object_in_context -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-sonnet-4.6_c8_kayj6/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-sonnet-4.6_c8_kayj6/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-03ced802 bash -c "cd /repo && python3 -m pytest tests/test_context.py::TestContext::test_nested_field_with_unpicklable_object_in_context -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-sonnet-4.6_c8_kayj6/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
