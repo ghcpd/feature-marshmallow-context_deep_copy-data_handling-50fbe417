@@ -89,7 +89,7 @@ class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
         scope.  Set to ``False`` to fully replace the context instead.
 
     .. note::
-        When the context value is a ``dict``, a deep copy is stored on
+        When the context value is a ``dict``, a shallow copy is stored on
         entry so that external mutations to the original dict cannot affect
         the active context scope.
     """
@@ -117,9 +117,10 @@ class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
                 parent = None
             if parent is not None and isinstance(parent, Mapping):
                 effective_context = merge_dicts(parent, self.context)
-        # Deep copy dict contexts to ensure isolation from external mutations.
+        # Shallow copy dict contexts to ensure isolation from external mutations
+        # without requiring that values be deep-copyable.
         if isinstance(effective_context, dict):
-            effective_context = copy.deepcopy(effective_context)
+            effective_context = effective_context.copy()
         self.token = self._context_var.set(effective_context)
         return self
 
