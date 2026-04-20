@@ -64,7 +64,6 @@ from __future__ import annotations
 
 import contextlib
 import contextvars
-import copy
 import typing
 from collections.abc import Mapping
 
@@ -89,9 +88,9 @@ class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
         scope.  Set to ``False`` to fully replace the context instead.
 
     .. note::
-        When the context value is a ``dict``, a deep copy is stored on
-        entry so that external mutations to the original dict cannot affect
-        the active context scope.
+        When the context value is a ``dict``, a shallow copy is stored on
+        entry so that changes to the original mapping do not affect the
+        active context scope.
     """
 
     _context_var: typing.ClassVar[contextvars.ContextVar] = contextvars.ContextVar(
@@ -117,9 +116,10 @@ class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
                 parent = None
             if parent is not None and isinstance(parent, Mapping):
                 effective_context = merge_dicts(parent, self.context)
-        # Deep copy dict contexts to ensure isolation from external mutations.
+        # Copy dict contexts to isolate the mapping without touching values that
+        # may be uncopyable, such as live service objects.
         if isinstance(effective_context, dict):
-            effective_context = copy.deepcopy(effective_context)
+            effective_context = effective_context.copy()
         self.token = self._context_var.set(effective_context)
         return self
 
