@@ -1,0 +1,517 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `d5d25ab9-c6b0-4aed-bafe-5efa851a8a69`  
+> - **Started:** 4/20/2026, 7:16:12 AM  
+> - **Duration:** 54s  
+> - **Exported:** 4/20/2026, 7:17:06 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_4e001480.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_4e001480.txt.**
+
+/tmp/prompt_4e001480.txt
+
+<details>
+<summary>58 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: marshmallow-code/marshmallow
+7. - Local repo: /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo  (read & edit files here)
+8. - Docker container: bugbash-857729df  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Context crashes with NotImplementedError when using non-trivial objects
+12. 
+13. After upgrading marshmallow to the latest version, my application started throwing `NotImplementedError` when I try to use the `Context` manager with dictionary values that include some of my service objects.
+14. 
+15. I have a pretty standard setup where I pass a dict with things like a database session and some config values into the context so my schemas can access them during serialization. Something along the lines of:
+16. 
+17. ```python
+18. from marshmallow.experimental.context import Context
+19. 
+20. with Context({"db": my_database_session, "request_id": "abc123"}):
+21.     schema.dump(my_obj)
+22. ```
+23. 
+24. This was working perfectly before. Now when I enter the `with` block I get a `NotImplementedError` traceback. It seems like it's trying to do something with my database session object that it never used to do. The error doesn't even get to the `dump()` call — it blows up right on the `with` line.
+25. 
+26. I'm not sure what changed but it feels like maybe there's some new serialization or validation step happening when you enter the context? My DB session object isn't really meant to be copied or pickled — it's a live connection. This used to be totally fine, I've been passing similar objects in context dicts for months.
+27. 
+28. The same thing happens with any object that doesn't support being duplicated. I tried with a threading Lock and got a similar issue.
+29. 
+30. I'm on Python 3.10, Linux. Downgrading marshmallow to the previous version fixes the problem. Could this be related to some new safety check or compatibility issue with certain object types?
+31. 
+32. ## Setup (if needed)
+33. ```bash
+34. docker exec bugbash-857729df bash -c "cd /repo && pip install -e '.[dev]'"
+35. ```
+36. 
+37. ## Testing
+38. Files are bind-mounted — edits in /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo are immediately visible
+39. in the container. No sync step is needed.
+40. ```bash
+41. docker exec bugbash-857729df bash -c "cd /repo && python3 -m pytest tests/test_context.py::TestContext::test_nested_field_with_unpicklable_object_in_context -xvs"
+42. ```
+43. 
+44. ## Workflow
+45. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo.
+46.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+47. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+48. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo.
+49. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+50.    docker exec bugbash-857729df bash -c "cd /repo && python3 -m pytest tests/test_context.py::TestContext::test_nested_field_with_unpicklable_object_in_context -xvs"
+51. 5. **Iterate** until all tests pass.
+52. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo && git diff` to output the final patch.
+53. 
+54. IMPORTANT:
+55. - Only modify files necessary to fix the bug.
+56. - Do NOT refactor or change unrelated code.
+57. - Ensure ALL existing tests still pass.
+58.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ❌ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context.**
+
+/tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context
+
+```
+Path does not exist
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src**
+
+"**/context*" in /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src
+
+```
+/tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context.py
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context.py.**
+
+/tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context.py
+
+<details>
+<summary>178 lines</summary>
+
+```
+1. """Helper API for setting serialization/deserialization context.
+2. 
+3. Example usage:
+4. 
+5. .. code-block:: python
+6. 
+7.     import typing
+8. 
+9.     from marshmallow import Schema, fields
+10.     from marshmallow.experimental.context import Context
+11. 
+12. 
+13.     class UserContext(typing.TypedDict):
+14.         suffix: str
+15. 
+16. 
+17.     UserSchemaContext = Context[UserContext]
+18. 
+19. 
+20.     class UserSchema(Schema):
+21.         name_suffixed = fields.Function(
+22.             lambda user: user["name"] + UserSchemaContext.get()["suffix"]
+23.         )
+24. 
+25. 
+26.     with UserSchemaContext({"suffix": "bar"}):
+27.         print(UserSchema().dump({"name": "foo"}))
+28.         # {'name_suffixed': 'foobar'}
+29. 
+30. Nested contexts with mapping values are automatically merged so that inner
+31. contexts inherit keys from the outer scope:
+32. 
+33. .. code-block:: python
+34. 
+35.     AppContext = Context[dict]
+36. 
+37.     with AppContext({"locale": "en", "debug": False}):
+38.         with AppContext({"debug": True}):
+39.             ctx = AppContext.get()
+40.             # ctx == {"locale": "en", "debug": True}
+41. 
+42. Context snapshots can be used to safely pass context across thread
+43. boundaries:
+44. 
+45. .. code-block:: python
+46. 
+47.     import threading
+48. 
+49.     AppContext = Context[dict]
+50. 
+51.     with AppContext({"user": "alice"}):
+52.         snap = AppContext.snapshot()
+53. 
+54.         def worker():
+55.             with AppContext.restore(snap):
+56.                 print(AppContext.get())  # {"user": "alice"}
+57. 
+58.         t = threading.Thread(target=worker)
+59.         t.start()
+60.         t.join()
+61. """
+62. 
+63. from __future__ import annotations
+64. 
+65. import contextlib
+66. import contextvars
+67. import copy
+68. import typing
+69. from collections.abc import Mapping
+70. 
+71. from marshmallow.utils import merge_dicts
+72. 
+73. try:
+74.     from types import EllipsisType
+75. except ImportError:  # Python<3.10
+76.     EllipsisType = type(Ellipsis)  # type: ignore[misc]
+77. 
+78. _ContextT = typing.TypeVar("_ContextT")
+79. _DefaultT = typing.TypeVar("_DefaultT")
+80. 
+81. 
+82. class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
+83.     """Context manager for setting and retrieving context.
+84. 
+85.     :param context: The context to use within the context manager scope.
+86.     :param merge: If ``True`` (the default) and both the current and new
+87.         context values are mappings, the new context will be merged on top
+88.         of the existing one so that unset keys are inherited from the outer
+89.         scope.  Set to ``False`` to fully replace the context instead.
+90. 
+91.     .. note::
+92.         When the context value is a ``dict``, a deep copy is stored on
+93.         entry so that external mutations to the original dict cannot affect
+94.         the active context scope.
+95.     """
+96. 
+97.     _context_var: typing.ClassVar[contextvars.ContextVar] = contextvars.ContextVar(
+98.         "context"
+99.     )
+100. 
+101.     def __init_subclass__(cls, **kwargs: typing.Any) -> None:
+102.         super().__init_subclass__(**kwargs)
+103.         # Each subclass gets its own ContextVar for isolation.
+104.         cls._context_var = contextvars.ContextVar(f"context_{cls.__qualname__}")
+105. 
+106.     def __init__(self, context: _ContextT, *, merge: bool = True) -> None:
+107.         self.context = context
+108.         self._merge = merge
+109.         self.token: contextvars.Token | None = None
+110. 
+111.     def __enter__(self) -> Context[_ContextT]:
+112.         effective_context: typing.Any = self.context
+113.         if self._merge and isinstance(self.context, Mapping):
+114.             try:
+115.                 parent = self._context_var.get()
+116.             except LookupError:
+117.                 parent = None
+118.             if parent is not None and isinstance(parent, Mapping):
+119.                 effective_context = merge_dicts(parent, self.context)
+120.         # Deep copy dict contexts to ensure isolation from external mutations.
+121.         if isinstance(effective_context, dict):
+122.             effective_context = copy.deepcopy(effective_context)
+123.         self.token = self._context_var.set(effective_context)
+124.         return self
+125. 
+126.     def __exit__(self, *args, **kwargs) -> None:
+127.         self._context_var.reset(typing.cast("contextvars.Token", self.token))
+128. 
+129.     @classmethod
+130.     def exists(cls) -> bool:
+131.         """Return ``True`` if a context value is currently set.
+132. 
+133.         Unlike :meth:`get`, this never raises :exc:`LookupError`.
+134.         """
+135.         try:
+136.             cls._context_var.get()
+137.         except LookupError:
+138.             return False
+139.         return True
+140. 
+141.     @classmethod
+142.     def snapshot(cls) -> _ContextT:
+143.         """Capture the current context value.
+144. 
+145.         This is useful for propagating context across thread or async
+146.         boundaries.  The returned value can later be passed to
+147.         :meth:`restore` to re-establish the context in another scope.
+148. 
+149.         :raises LookupError: If no context is currently set.
+150.         """
+151.         return cls._context_var.get()
+152. 
+153.     @classmethod
+154.     def restore(cls, value: _ContextT, *, merge: bool = False) -> Context[_ContextT]:
+155.         """Create a new :class:`Context` from a previously captured *value*.
+156. 
+157.         Intended for use with :meth:`snapshot`::
+158. 
+159.             snap = MyContext.snapshot()
+160.             with MyContext.restore(snap):
+161.                 ...
+162. 
+163.         :param value: A context value, typically obtained from :meth:`snapshot`.
+164.         :param merge: Whether to merge with a surrounding context.
+165.         """
+166.         return cls(value, merge=merge)
+167. 
+168.     @classmethod
+169.     def get(cls, default: _DefaultT | EllipsisType = ...) -> _ContextT | _DefaultT:
+170.         """Get the current context.
+171. 
+172.         :param default: Default value to return if no context is set.
+173.             If not provided and no context is set, a :exc:`LookupError` is raised.
+174.         """
+175.         if default is not ...:
+176.             return cls._context_var.get(default)
+177.         return cls._context_var.get()
+178.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+I can see the issue. On line 122, `copy.deepcopy(effective_context)` fails for dict values containing objects that don't support deep copying (like DB sessions, locks, etc.). The fix is to use a shallow copy instead.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context.py.**
+
+/tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context.py
+
+```
+File /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### 💬 Copilot
+
+Now update the docstring to match:
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context.py.**
+
+/tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context.py
+
+```
+File /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo/src/marshmallow/experimental/context.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### 💬 Copilot
+
+Now let's run the specific test:
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `bash`
+
+**Run the failing test**
+
+$ docker exec bugbash-857729df bash -c "cd /repo && python3 -m pytest tests/test_context.py::TestContext::test_nested_field_with_unpicklable_object_in_context -xvs"
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/test_context.py::TestContext::test_nested_field_with_unpicklable_object_in_context PASSED
+
+============================== 1 passed in 0.03s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### 💬 Copilot
+
+Now let's run the full context test suite to make sure nothing else broke:
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `bash`
+
+**Run all context tests**
+
+$ docker exec bugbash-857729df bash -c "cd /repo && python3 -m pytest tests/test_context.py -xvs"
+
+<details>
+<summary>20 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/test_context.py::TestContext::test_context_load_dump PASSED
+tests/test_context.py::TestContext::test_context_method PASSED
+tests/test_context.py::TestContext::test_context_function PASSED
+tests/test_context.py::TestContext::test_function_field_handles_bound_serializer PASSED
+tests/test_context.py::TestContext::test_nested_fields_inherit_context PASSED
+tests/test_context.py::TestContext::test_nested_list_fields_inherit_context PASSED
+tests/test_context.py::TestContext::test_nested_dict_fields_inherit_context PASSED
+tests/test_context.py::TestContext::test_nested_field_with_unpicklable_object_in_context PASSED
+tests/test_context.py::TestContext::test_function_field_passed_serialize_with_context PASSED
+tests/test_context.py::TestContext::test_function_field_deserialization_with_context PASSED
+tests/test_context.py::TestContext::test_decorated_processors_with_context PASSED
+tests/test_context.py::TestContext::test_validates_schema_with_context PASSED
+
+============================== 12 passed in 0.03s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### 💬 Copilot
+
+All 12 tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-marshmallow-context_deep_copy-data_handling-50fbe417_claude-opus-4.6_818rmrhr/repo && git diff
+
+<details>
+<summary>25 lines</summary>
+
+```diff
+diff --git a/src/marshmallow/experimental/context.py b/src/marshmallow/experimental/context.py
+index 2b8260e..d63596f 100644
+--- a/src/marshmallow/experimental/context.py
++++ b/src/marshmallow/experimental/context.py
+@@ -89,7 +89,7 @@ class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
+         scope.  Set to ``False`` to fully replace the context instead.
+ 
+     .. note::
+-        When the context value is a ``dict``, a deep copy is stored on
++        When the context value is a ``dict``, a shallow copy is stored on
+         entry so that external mutations to the original dict cannot affect
+         the active context scope.
+     """
+@@ -117,9 +117,10 @@ class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
+                 parent = None
+             if parent is not None and isinstance(parent, Mapping):
+                 effective_context = merge_dicts(parent, self.context)
+-        # Deep copy dict contexts to ensure isolation from external mutations.
++        # Shallow copy dict contexts to ensure isolation from external mutations
++        # without requiring that values be deep-copyable.
+         if isinstance(effective_context, dict):
+-            effective_context = copy.deepcopy(effective_context)
++            effective_context = effective_context.copy()
+         self.token = self._context_var.set(effective_context)
+         return self
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### 💬 Copilot
+
+**Fix applied.** The bug was that `copy.deepcopy()` was used on the context dict in `__enter__`, which crashes with `NotImplementedError` for objects that don't support deep copying (DB sessions, locks, etc.). Replaced with a shallow `dict.copy()`, which still protects against external key mutations without requiring values to be copyable. All 12 context tests pass.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
