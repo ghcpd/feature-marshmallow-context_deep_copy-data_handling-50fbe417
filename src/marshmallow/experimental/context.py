@@ -118,8 +118,13 @@ class Context(contextlib.AbstractContextManager, typing.Generic[_ContextT]):
             if parent is not None and isinstance(parent, Mapping):
                 effective_context = merge_dicts(parent, self.context)
         # Deep copy dict contexts to ensure isolation from external mutations.
+        # If deep copy fails (e.g. the dict contains non-copyable objects like
+        # live DB connections), fall back to using the original reference.
         if isinstance(effective_context, dict):
-            effective_context = copy.deepcopy(effective_context)
+            try:
+                effective_context = copy.deepcopy(effective_context)
+            except Exception:
+                pass
         self.token = self._context_var.set(effective_context)
         return self
 
